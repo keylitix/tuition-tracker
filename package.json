@@ -5,7 +5,7 @@
   "description": "Tuition ledger for a small private school (Keylitix / The Farm Academy). Tracks obligation; Stripe owns money movement.",
   "main": "src/server.js",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "start": "node src/server.js",
