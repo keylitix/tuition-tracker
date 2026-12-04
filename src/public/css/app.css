@@ -100,6 +100,18 @@ tr.voided td { color: var(--muted); text-decoration: line-through; }
 .otheramt input[type="number"] { width: auto; max-width: 200px; margin: 0; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 
+/* Show/hide password eye toggle */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 42px; }
+.pw-toggle {
+  position: absolute; top: 0; right: 0; height: 100%; width: 40px;
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer;
+}
+.pw-toggle:hover { background: none; color: var(--brand); }
+/* Hide the browser's own native reveal control to avoid a double eye */
+input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display: none; }
+
 .money.negative { color: var(--danger); }
 .money.owed { color: var(--danger); font-weight: 700; }
 .money.paidup { color: var(--ok); }
