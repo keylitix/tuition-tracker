@@ -1,5 +1,20 @@
 'use strict';
 
+// --- Crash capture --------------------------------------------------------
+// The host (SmarterASP httpPlatform) does not surface stderr, so a fatal error
+// during startup shows only as a 502 with no log. Write any such error to
+// startup-error.log in the app root (read it via the file manager) so we can
+// actually see why the process died. __dirname is reliable regardless of CWD.
+const fs = require('fs');
+const _errLogPath = require('path').join(__dirname, '..', 'startup-error.log');
+function _logFatal(kind, err) {
+  try {
+    fs.appendFileSync(_errLogPath, `[${new Date().toISOString()}] ${kind}\n${(err && err.stack) || err}\n\n`);
+  } catch (_) { /* best effort */ }
+}
+process.on('uncaughtException', (err) => { _logFatal('uncaughtException', err); process.exit(1); });
+process.on('unhandledRejection', (err) => { _logFatal('unhandledRejection', err); process.exit(1); });
+
 const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
@@ -147,7 +162,7 @@ app.use((err, req, res, next) => {
 // iisnode passes a named-pipe path in process.env.PORT; plain `node` uses a number.
 const port = process.env.PORT || config.port;
 if (require.main === module) {
-  app.listen(port, () => {
+  const server = app.listen(port, () => {
     console.log(`Tuition Tracker listening on ${port}`);
     // Loud, non-silent warning: without SMTP, magic links / resets are never emailed.
     if (!config.mail.host) {
@@ -156,6 +171,7 @@ if (require.main === module) {
       console.log(`[mail] SMTP configured: host=${config.mail.host}:${config.mail.port} user=${config.mail.user || '(none)'} from="${config.mail.from}"`);
     }
   });
+  server.on('error', (err) => { _logFatal('listen', err); process.exit(1); });
 }
 
 module.exports = app;
